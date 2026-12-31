@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="A room full of breakable things, and a bat." />
+    <title>The Break Room</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 31 29H1Z' fill='%23f0c22e' stroke='%2317181a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='m17 10-4 7 4 2-3 7' fill='none' stroke='%2317181a' stroke-width='2.6'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/ui/ui.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="The break room"></canvas>
+    <div id="reticle" aria-hidden="true"><svg viewBox="0 0 60 60"><circle class="ring" cx="30" cy="30" r="19" pathLength="1" /><circle class="dot" cx="30" cy="30" r="1.7" /></svg></div>
+    <output id="speed" hidden></output>
+    <p id="tape" role="status" aria-live="polite"></p>
+
+    <main id="desk" class="screen">
+      <aside class="sign" aria-labelledby="sign-title">
+        <h2 id="sign-title">Notice</h2>
+        <p class="lead">Everything in this room is breakable.</p>
+        <dl id="keylist"></dl>
+      </aside>
+      <section class="board" aria-labelledby="title">
+        <div class="clip" aria-hidden="true"></div>
+        <form class="sheet" id="sheet">
+          <nav class="tabs" aria-label="Clipboard pages"><button type="button" data-page="in" aria-current="page">Sign in</button><button type="button" data-page="set">Preferences</button><button type="button" data-page="keys">Keys</button></nav>
+          <h1 id="title">The Break Room</h1>
+          <div class="page" data-page="in">
+            <p class="sub">Which room are you wrecking today?</p>
+            <fieldset id="rooms"><legend class="sr">Room</legend></fieldset>
+            <div class="saves"><p class="hd">Rooms you arranged</p><ul id="saves"></ul><div class="row"><label class="sr" for="savename">Name for this layout</label><input id="savename" maxlength="40" placeholder="Name this layout" autocomplete="off" /><button type="button" id="save">Save layout</button></div></div>
+          </div>
+          <div class="page" data-page="set" hidden>
+            <p class="sub">Noise, comfort and picture</p>
+            <label><span>Overall</span><input type="range" name="master" min="0" max="1" step="0.05" /></label>
+            <label><span>Impacts</span><input type="range" name="impacts" min="0" max="1.3" step="0.05" /></label>
+            <label><span>Falling bits</span><input type="range" name="debris" min="0" max="1.3" step="0.05" /></label>
+            <label><span>Room hum</span><input type="range" name="ambience" min="0" max="1" step="0.05" /></label>
+            <label><span>Camera shake</span><input type="range" name="shake" min="0" max="1.5" step="0.05" /></label>
+            <label><span>Look speed</span><input type="range" name="sensitivity" min="0.2" max="2.5" step="0.05" /></label>
+            <label><span>Picture</span><select name="quality"><option value="auto">Automatic</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="battery">Save battery</option></select></label>
+            <label class="tick"><input type="checkbox" name="reducedMotion" /><i aria-hidden="true"></i><span>Keep the camera steady (reduced motion)</span></label>
+            <label class="tick"><input type="checkbox" name="showSpeed" /><i aria-hidden="true"></i><span>Show the frame rate</span></label>
+            <label class="tick"><input type="checkbox" name="autoSlow" /><i aria-hidden="true"></i><span>Slow motion for big smashes</span></label>
+          </div>
+          <div class="page" data-page="keys" hidden><p class="sub">Click a key, then press the new one</p><div id="keys"></div><button type="button" id="keysreset">Put them all back</button></div>
+          <button type="submit" id="enter" disabled><span class="line"><b aria-hidden="true">✕</b><em id="autograph" aria-hidden="true"></em></span><span class="cta" id="cta">Unlocking the door</span></button>
+          <p class="fine" id="status" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <section id="rack" class="screen" hidden aria-labelledby="rack-title"><div class="peg"><h2 id="rack-title">Tools. Put them back when finished</h2><div id="tools"></div><p id="toolhint"></p></div></section>
+
+    <section id="order" class="screen" hidden aria-labelledby="order-title">
+      <div class="slip"><header><h2 id="order-title">Purchase order</h2><p>Items will be destroyed on receipt</p></header>
+        <div class="find"><label class="sr" for="search">Search items</label><input id="search" type="search" placeholder="Search: vase, tv, watermelon" autocomplete="off" /><div id="cats" role="group" aria-label="Category"></div></div>
+        <div id="stock"></div></div>
+    </section>
+
+    <section id="cctv" hidden aria-label="Replay"><p class="rec"><b>Replay</b> <span id="stamp"></span></p>
+      <div class="deck"><button type="button" id="rp">Pause</button><input id="scrub" type="range" min="0" max="10" step="0.02" aria-label="Position" /><div id="speeds" role="group" aria-label="Speed"><button type="button" data-s="0.1">1/10</button><button type="button" data-s="0.35" aria-pressed="true">1/3</button><button type="button" data-s="1">1/1</button></div><button type="button" id="rx">Back to work</button></div>
+      <p class="how">Drag to look. Walk keys to fly.</p></section>
+
+    <aside id="bill" hidden aria-label="Bill"><h2>The Break Room</h2><p>Damages, itemised</p><ul id="lines"></ul><p class="total"><span>Total</span><b id="total">$0</b></p><p class="thanks" id="thanks"></p></aside>
+
+    <div id="touch" hidden><div id="stick" aria-hidden="true"><i></i></div><div class="pads"><button type="button" data-t="grab">Grab</button><button type="button" data-t="rack">Tools</button><button type="button" data-t="order">Order</button><button type="button" data-t="pause">Menu</button><button type="button" data-t="hit" class="hit">Hit</button></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

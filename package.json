@@ -1,0 +1,30 @@
+{
+  "name": "break-room",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "perf": "node tools/perf.mjs",
+    "check": "npm run typecheck & a=$!; npm test & b=$!; npx vite build & c=$!; wait $a && wait $b && wait $c",
+    "check:game": "bash tools/all.sh",
+    "hitch": "CAPPED=1 node tools/hitch.mjs",
+    "wreck": "node tools/wreck.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-simd-compat": "^0.21.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
